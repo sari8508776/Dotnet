@@ -56,7 +56,6 @@ function updateItem() {
     const userId = document.getElementById('edit-id').value.trim();
 
     const user = {
-        id: parseInt(userId, 10),
         name: document.getElementById('edit-name').value.trim(),
         age: document.getElementById('edit-age').value.trim(),
         gender: document.getElementById('edit-gender').value.trim(),
@@ -132,9 +131,7 @@ function displayItems(data) {
 
         let td5 = tr.insertCell(4);
         td5.appendChild(editButton);
-
-        let td6 = tr.insertCell(5);
-        td6.appendChild(deleteButton);
+        td5.appendChild(deleteButton);
     });
 
     users = data;

@@ -1,13 +1,7 @@
-// using Microsoft.AspNetCore.Mvc;
-// using System.Linq;
-// using System.Security.Cryptography.X509Certificates;
-// using System.Collections.Generic;
-// using myProject.Services;
-// // using myProject.Models;
-// using myProject.Interfaces;
+
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic; 
-using myProject.Interfaces; 
+using System.Collections.Generic;
+using myProject.Interfaces;
 namespace myProject.Controllers;
 
 [ApiController]
@@ -41,7 +35,7 @@ public class UserController : ControllerBase
     public ActionResult Create(User newUser)
     {
         var postedUser = userService.Create(newUser);
-        return CreatedAtAction(nameof(Create), new { id = postedUser.Id });
+        return CreatedAtAction(nameof(Get), new { id = postedUser.Id }, postedUser);
     }
 
     [HttpPut("{id}")]
@@ -50,23 +44,22 @@ public class UserController : ControllerBase
         var user = userService.find(id);
         if (user == null)
             return NotFound();
-        if (user.Id != newUser.Id)
+        newUser.Id = id;
+        if (!userService.Update(id, newUser))
             return BadRequest();
-        userService.Update(id,newUser);
-
-        return NoContent();
+        return Ok(newUser);
     }
 
     [HttpDelete("{id}")]
     public ActionResult Delete(int id)
     {
         var user = userService.find(id);
-        
+
         if (user == null)
             return NotFound();
-        userService.Delete(id);
-
-        return NoContent();
+        if (!userService.Delete(id))
+            return NotFound();
+        return Ok(user);
     }
 
 }

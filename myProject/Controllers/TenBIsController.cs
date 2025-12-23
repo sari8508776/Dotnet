@@ -33,7 +33,30 @@ namespace myProject.Controllers
         public ActionResult Create(TenBIs newTenBIs)
         {
             var postedTenBIs = _tenBIsService.Create(newTenBIs); 
-            return CreatedAtAction(nameof(Create), new { id = postedTenBIs.Id });
+            return CreatedAtAction(nameof(Get), new { id = postedTenBIs.Id }, postedTenBIs);
+        }
+
+        [HttpPut("{id}")]
+        public ActionResult Update(int id, TenBIs newTenBIs)
+        {
+            var tenBIs = _tenBIsService.Find(id);
+            if (tenBIs == null)
+                return NotFound();
+            newTenBIs.Id = id;
+            if (!_tenBIsService.Update(id, newTenBIs))
+                return BadRequest();
+            return Ok(newTenBIs);
+        }
+
+        [HttpDelete("{id}")]
+        public ActionResult Delete(int id)
+        {
+            var tenBIs = _tenBIsService.Find(id);
+            if (tenBIs == null)
+                return NotFound();
+            if (!_tenBIsService.Delete(id))
+                return NotFound();
+            return Ok(tenBIs);
         }
     }
 }

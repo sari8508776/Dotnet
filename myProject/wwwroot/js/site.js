@@ -50,19 +50,18 @@ function displayEditForm(id) {
 
     document.getElementById('edit-name').value = item.name;
     document.getElementById('edit-id').value = item.id;
-    document.getElementById('edit-isMilky').checked = item.isMilky;
+    document.getElementById('edit-isMilky').checked = item.ismilky;
     document.getElementById('editForm').style.display = 'block';
 }
 
 function updateItem() {
     const itemId = document.getElementById('edit-id').value.trim();
     const item = {
-        id: parseInt(itemId, 10),
         isMilky: document.getElementById('edit-isMilky').checked,
         name: document.getElementById('edit-name').value.trim()
     };
 
-    fetch(`${uri}/${userId}`, {
+    fetch(`${uri}/${itemId}`, {
             method: 'PUT',
             headers: {
                 'Accept': 'application/json',
@@ -88,16 +87,16 @@ function _displayCount(itemCount) {
 }
 
 function _displayItems(data) {
-    const tBody = document.getElementById('item');
+    const tBody = document.getElementById('products');
     tBody.innerHTML = '';
 
     _displayCount(data.length);
 
     data.forEach(item => {
-        let isMilkyCheckbox = document.createElement('input');
-        isMilkyCheckbox.type = 'checkbox';
-        isMilkyCheckbox.disabled = true;
-        isMilkyCheckbox.checked = item.isMilky;
+        let isMilkySpan = document.createElement('span');
+        isMilkySpan.textContent = item.ismilky ? '✓' : '✗';
+        isMilkySpan.style.fontSize = '1.2em';
+        isMilkySpan.style.color = item.ismilky ? 'green' : 'red';
 
         let editButton = document.createElement('button');
         editButton.innerText = 'Edit';
@@ -110,16 +109,14 @@ function _displayItems(data) {
         let tr = tBody.insertRow();
 
         let td1 = tr.insertCell(0);
-        td1.appendChild(isMilkyCheckbox);
+        td1.appendChild(isMilkySpan);
 
         let td2 = tr.insertCell(1);
         td2.appendChild(document.createTextNode(item.name));
 
         let td3 = tr.insertCell(2);
         td3.appendChild(editButton);
-
-        let td4 = tr.insertCell(3);
-        td4.appendChild(deleteButton);
+        td3.appendChild(deleteButton);
     });
 
     items = data;

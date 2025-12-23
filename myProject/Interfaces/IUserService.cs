@@ -9,15 +9,15 @@ namespace myProject.Interfaces;
 public interface IUserService
 {
 
-    public List<User> Get();
+     List<User> Get();
 
-    public User find(int id);
+     User find(int id);
 
-    public User Get(int id);
+     User Get(int id);
 
-    public User Create(User newUser);
+     User Create(User newUser);
 
-    public bool Update(int id, User newUser);
+     bool Update(int id, User newUser);
 
-    public bool Delete(int id);
+     bool Delete(int id);
 }

@@ -1,97 +1,87 @@
-// using System.Linq;
-// using System.Collections.Generic;
-// using Microsoft.AspNetCore.Mvc;
-// using System.Threading.Tasks;
-// using myProject.Models;
-// using myProject.Interfaces;
+
 using Microsoft.AspNetCore.Mvc;
 using System;
 using myProject.Interfaces;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.DependencyInjection;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 
-
-namespace myProject.Services;
+namespace myProject;
 
 public class UserService : IUserService
 {
-    
-    private List<User> list;
- private string filePath;
-        public UserService(IWebHostEnvironment webHost)
+    private List<User> Users;
+    private string filePath;
+
+    public UserService(IWebHostEnvironment webHost)
+    {
+        this.filePath = Path.Combine(webHost.ContentRootPath, "Data", "User.json");
+        using (var jsonFile = File.OpenText(filePath))
         {
-            //this.webHost = webHost;
-            this.filePath = Path.Combine(webHost.ContentRootPath, "Data", "User.json");
-            using (var jsonFile = File.OpenText(filePath))
+            var content = jsonFile.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(content) || content == "[]")
             {
-                var content = jsonFile.ReadToEnd();
+                Users = new List<User>
+                {
+                    new User { Id = 1, Name = "sari Rabinovitch", Age = 20, Gender = "female"},
+                    new User { Id = 2, Name = "Tamer Rotan", Age = 21, Gender = "female"},
+                    new User { Id = 4, Name = "Yahakov Cohen", Age = 13, Gender = "male"},
+                    new User { Id = 3, Name = "Beni Levi", Age = 23, Gender = "male"}
+                };
+            }
+            else
+            {
                 Users = JsonSerializer.Deserialize<List<User>>(content,
                 new JsonSerializerOptions
                 {
                     PropertyNameCaseInsensitive = true
-                });
+                }) ?? new List<User>();
             }
         }
-
-        private void saveToFile()
-        {
-            var text = JsonSerializer.Serialize(Users);
-            File.WriteAllText(filePath, text);
-        }
-
-    public UserService()
-    {
-        list = new List<User>
-        {
-            new User { Id = 1, Name = "sari Rabinovitch", Age = 20, Gender = "female"},
-            new User { Id = 2, Name = "Tamer Rotan", Age = 21, Gender = "female"},
-            new User { Id = 4, Name = "Yahakov Cohen", Age = 13, Gender = "male"},
-            new User { Id = 3, Name = "Beni Levi", Age = 23, Gender = "male"}
-        };
     }
 
+    private void saveToFile()
+    {
+        var text = JsonSerializer.Serialize(Users);
+        File.WriteAllText(filePath, text);
+    }
 
     public List<User> Get()
-    {            saveToFile();
-
-        return list;
+    {
+        saveToFile();
+        return Users;
     }
 
     public User find(int id)
     {
-                    saveToFile();
-
-        return list.FirstOrDefault(p => p.Id == id);
-
+        return Users.FirstOrDefault(p => p.Id == id);
     }
 
     public User Get(int id) => find(id);
 
-
     public User Create(User newUser)
     {
-        var maxId = list.Max(p => p.Id);
+        var maxId = Users.Max(p => p.Id);
         newUser.Id = maxId + 1;
-        list.Add(newUser);
-                    saveToFile();
+        Users.Add(newUser);
+        saveToFile();
 
         return newUser;
     }
 
-
     public bool Update(int id, User newUser)
     {
         var user = find(id);
-        if (user == null)
-            return false;
-        if (user.Id != newUser.Id)
+        if (user == null || user.Id != newUser.Id)
             return false;
 
-        var index = list.IndexOf(user);
-        list[index] = newUser;
-                    saveToFile();
-
+        var index = Users.IndexOf(user);
+        Users[index] = newUser;
+        saveToFile();
 
         return true;
     }
@@ -101,16 +91,14 @@ public class UserService : IUserService
         var user = find(id);
         if (user == null)
             return false;
-        list.Remove(user);
-                    saveToFile();
+
+        Users.Remove(user);
+        saveToFile();
 
         return true;
     }
-
-
 }
 
-    
 public static class UserServiceExtension
 {
     public static void addUserService(this IServiceCollection services)

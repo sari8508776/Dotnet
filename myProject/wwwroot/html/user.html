@@ -5,30 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>👥 User 👥</title>
-    <link rel="stylesheet" href="../css/user.css">
+    <link rel="stylesheet" href="../css/user.css?v=1">
 </head>
 
 <body>
 
     <h1>👥 User 👥</h1>
 
-    <h3>Add</h3>
+    <h3>Add New User</h3>
     <form action="javascript:void(0);" method="POST" onsubmit="addItem()">
-        <input type="text" id="add-name" placeholder="New user">
-        <input type="submit" value="Add">
+        <label for="add-name">User Name:</label>
+        <input type="text" id="add-name" placeholder="New user" required>
+        <input type="submit" value="Add User">
     </form>
 
     <div id="editForm">
-        <h3>Edit</h3>
+        <h3>Edit User</h3>
         <form action="javascript:void(0);" onsubmit="updateItem()">
-            <input id="edit-id">
-            <input type="text" id="edit-name">
-            <input type="text" id="edit-age">
+            <input id="edit-id" type="hidden">
+            <label for="edit-name">Name:</label>
+            <input type="text" id="edit-name" required>
+            <label for="edit-age">Age:</label>
+            <input type="number" id="edit-age" required>
+            <label for="edit-gender">Gender:</label>
             <select id="edit-gender">
-                <option value="male">male</option>
-                <option value="female">female</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
             </select>
-            <input type="submit" value="Save">
+            <input type="submit" value="Save Changes">
             <a onclick="closeInput()" aria-label="Close">&#10006;</a>
         </form>
     </div>
@@ -38,18 +42,17 @@
     <table>
         <tr>
             <th>Id</th>
-            <th>name</th>
+            <th>Name</th>
             <th>Age</th>
             <th>Gender</th>
-            <th></th>
-            <th></th>
+            <th>Actions</th>
         </tr>
         <tbody id="user"></tbody>
     </table>
 
     <a href="../index.html">go to TenBis</a>
 
-    <script src="../js/users.js" asp-append-version></script>
+    <script src="../js/users.js?v=1"></script>
     <script type="text/javascript">
         getItems();
     </script>
